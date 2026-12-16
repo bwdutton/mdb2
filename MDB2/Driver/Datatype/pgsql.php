@@ -370,7 +370,11 @@ class MDB2_Driver_Datatype_pgsql extends MDB2_Driver_Datatype_Common
             if ($key % 2) {
                 $match.= $value;
             } else {
-                $match.= $db->escapePattern($db->escape($value));
+                $escaped = $db->escape($value, true);
+                if (MDB2::isError($escaped)) {
+                    return $escaped;
+                }
+                $match.= $escaped;
             }
         }
         $match.= "'";

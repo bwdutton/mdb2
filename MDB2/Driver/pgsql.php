@@ -214,7 +214,9 @@ class MDB2_Driver_pgsql extends MDB2_Driver_Common
         if (MDB2::isError($connection)) {
             return $connection;
         }
-        if (is_resource($connection) && version_compare(PHP_VERSION, '5.2.0RC5', '>=')) {
+        if ((is_resource($connection) || is_object($connection))
+            && version_compare(PHP_VERSION, '5.2.0RC5', '>=')
+        ) {
             $text = @pg_escape_string($connection, $text);
         } else {
             $text = @pg_escape_string($text);
@@ -454,29 +456,6 @@ class MDB2_Driver_pgsql extends MDB2_Driver_Common
             $result = $this->setCharset($this->dsn['charset'], $connection);
             if (MDB2::isError($result)) {
                 return $result;
-            }
-        }
-
-        // Enable extra compatibility settings on 8.2 and later
-        if (function_exists('pg_parameter_status')) {
-            $version = pg_parameter_status($connection, 'server_version');
-            if ($version == false) {
-                return $this->raiseError(null, null, null,
-                  'Unable to retrieve server version', __FUNCTION__);
-            }
-            $version = explode ('.', $version);
-            if (    $version['0'] > 8
-                || ($version['0'] == 8 && $version['1'] >= 2)
-            ) {
-                if (!@pg_query($connection, "SET SESSION STANDARD_CONFORMING_STRINGS = OFF")) {
-                    return $this->raiseError(null, null, null,
-                      'Unable to set standard_conforming_strings to off', __FUNCTION__);
-                }
-
-                if (!@pg_query($connection, "SET SESSION ESCAPE_STRING_WARNING = OFF")) {
-                    return $this->raiseError(null, null, null,
-                      'Unable to set escape_string_warning to off', __FUNCTION__);
-                }
             }
         }
 
